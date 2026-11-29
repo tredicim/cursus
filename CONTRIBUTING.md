@@ -146,7 +146,8 @@ Guidelines:
 
 `main` is protected: do not push to it directly. Every change goes through a
 pull request, the CI checks and review. Force pushes and branch deletion are
-blocked.
+blocked. See [Branch protection](docs/branch-protection.md) for the exact rules
+and required checks.
 
 ## Reviews
 
