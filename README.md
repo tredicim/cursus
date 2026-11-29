@@ -100,6 +100,8 @@ Exit codes: `0` success, `1` invalid data or unknown target, `2` usage error,
   determinism.
 - [Templates](docs/templates.md): `classic` structure, escaping and how to add
   a theme.
+- [Branch protection](docs/branch-protection.md): the `main` ruleset, required
+  checks and how to change them.
 - [`schema.json`](schema.json): generated schema for editors and agents.
 - [`examples/`](examples/): a complete project and one fixture per broken rule.
 
