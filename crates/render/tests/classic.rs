@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use cursus_core::{Project, ResolvedTarget};
+use cursus_core::{Link, Project, ResolvedTarget};
 use cursus_render::{compile_pdf, escape, latex_available, render};
 
 fn examples() -> PathBuf {
@@ -64,6 +64,40 @@ fn rendered_document_contains_escaped_user_data() {
     assert!(rendered.contains("\\$\\#\\_"));
     assert!(rendered.contains("\\cvsection{Experience}"));
     assert!(rendered.contains("\\cvsection{Projects}"));
+}
+
+fn with_special_url() -> ResolvedTarget {
+    let mut target = resolved();
+    target.entries[0].entry.links = vec![Link {
+        label: "a_b".to_owned(),
+        url: r"https://example.com/~me/a_b/{id}^$?x=1&y=%20#top".to_owned(),
+    }];
+
+    target
+}
+
+#[test]
+fn link_urls_are_escaped_for_href_and_labels_as_text() {
+    let rendered = render(&with_special_url()).unwrap();
+
+    assert!(
+        rendered
+            .contains(r"\href{https://example.com/~me/a_b/\%7Bid\%7D\%5E$?x=1&y=\%20\#top}{a\_b}")
+    );
+}
+
+#[test]
+fn compiles_a_link_with_special_characters_when_latex_is_available() {
+    if !latex_available() {
+        eprintln!("skipping PDF compilation: no LaTeX compiler on PATH");
+        return;
+    }
+
+    let directory = tempfile::tempdir().expect("create temp directory");
+    let tex = directory.path().join("links.tex");
+    fs::write(&tex, render(&with_special_url()).unwrap()).expect("write tex");
+
+    compile_pdf(&tex, directory.path()).expect("compile PDF");
 }
 
 #[test]
