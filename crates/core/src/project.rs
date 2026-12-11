@@ -128,10 +128,14 @@ impl Project {
     /// Find a target by file name. A `.yaml` suffix and a directory prefix are
     /// accepted so shell completion and editor paths both work.
     pub fn find_target(&self, name: &str) -> Option<&TargetFile> {
-        let id = Path::new(name)
-            .file_stem()
-            .map(|stem| stem.to_string_lossy())
-            .unwrap_or_else(|| name.into());
+        let file_name = Path::new(name)
+            .file_name()
+            .and_then(|file_name| file_name.to_str())
+            .unwrap_or(name);
+        let id = file_name
+            .strip_suffix(".yaml")
+            .or_else(|| file_name.strip_suffix(".yml"))
+            .unwrap_or(file_name);
         self.targets.iter().find(|file| file.id == id)
     }
 
