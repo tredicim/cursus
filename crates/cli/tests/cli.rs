@@ -713,6 +713,26 @@ fn build_tex_only_accepts_a_pdf_output_path() {
 }
 
 #[test]
+fn build_tex_only_accepts_a_tex_output_path() {
+    let directory = tempfile::tempdir().expect("create temp directory");
+    let tex = directory.path().join("custom.tex");
+
+    let output = cursus()
+        .current_dir(fixture("valid"))
+        .args(["build", "acme-swe", "--tex-only", "--output"])
+        .arg(&tex)
+        .output()
+        .expect("run cursus");
+
+    assert!(
+        output.status.success(),
+        "tex-only build failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(tex.is_file(), "the exact .tex path was not written");
+}
+
+#[test]
 fn build_tex_only_skips_compiler_detection() {
     let directory = tempfile::tempdir().expect("create temp directory");
     let empty_path = directory.path().join("empty-path");

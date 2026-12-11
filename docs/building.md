@@ -20,7 +20,7 @@ Both files stay in the output directory: `acme-swe.tex` for inspection and
 
 - Default: `output/<target>.pdf` next to the project root.
 - `--output <directory>`: writes `<directory>/<target>.pdf`.
-- `--output <file>.pdf`: writes exactly that file.
+- `--output <file>.pdf` or `--output <file>.tex`: writes `<file>.pdf`.
 
 The `.tex` file uses the same path with a `.tex` extension. Parent directories
 are created. `--json` reports both paths:
@@ -58,6 +58,7 @@ the same rules as a PDF build, with a `.tex` extension:
 
 - Default: `output/<target>.tex`.
 - `--output <directory>`: writes `<directory>/<target>.tex`.
+- `--output <file>.tex`: writes exactly that file.
 - `--output <file>.pdf`: writes the sibling `<file>.tex`.
 
 Machine output reports `target` and `tex` only; there is no `pdf` field in this
