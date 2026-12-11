@@ -175,3 +175,25 @@ fn year_month_rejects_impossible_dates() {
     assert!(YearMonth::parse("2025-6").is_err());
     assert!(YearMonth::parse("June 2025").is_err());
 }
+
+#[test]
+fn find_target_accepts_only_yaml_suffixes() {
+    let project = Project::load(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/valid"))
+        .expect("load valid project");
+
+    for name in [
+        "acme-swe",
+        "acme-swe.yaml",
+        "acme-swe.yml",
+        "targets/acme-swe.yaml",
+    ] {
+        assert!(project.find_target(name).is_some(), "{name} should match");
+    }
+
+    for name in ["acme-swe.v2", "acme-swe.pdf", "acme"] {
+        assert!(
+            project.find_target(name).is_none(),
+            "{name} should not match"
+        );
+    }
+}
