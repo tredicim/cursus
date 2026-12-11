@@ -94,6 +94,7 @@ Exit codes: `0` success, `1` invalid data or unknown target, `2` usage error,
 
 ## Data and templates
 
+- [AGENTS.md](AGENTS.md): layout and commands for coding agents.
 - [Data model](docs/data-model.md): YAML layout, fields, validation rules and
   the JSON Schema.
 - [Building](docs/building.md): compiler choice, output paths, failures and
