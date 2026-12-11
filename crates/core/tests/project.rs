@@ -175,3 +175,25 @@ fn year_month_rejects_impossible_dates() {
     assert!(YearMonth::parse("2025-6").is_err());
     assert!(YearMonth::parse("June 2025").is_err());
 }
+
+#[cfg(unix)]
+#[test]
+fn symlinked_yaml_files_are_loaded_and_broken_ones_fail() {
+    use std::os::unix::fs::symlink;
+
+    let root = std::env::temp_dir().join(format!("cursus-symlink-{}", std::process::id()));
+    let data = root.join("data");
+    std::fs::create_dir_all(&data).expect("create data/");
+    let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/valid/data/awards/hackathon.yaml");
+
+    symlink(&source, data.join("award.yaml")).expect("link entry");
+    let loaded = Project::load(&root).expect("load project");
+    assert_eq!(loaded.entries.len(), 1);
+
+    symlink(root.join("missing.yaml"), data.join("broken.yaml")).expect("link nothing");
+    let broken = Project::load(&root);
+
+    std::fs::remove_dir_all(&root).expect("clean up");
+    assert!(broken.is_err(), "a broken symlink should be reported");
+}

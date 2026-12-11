@@ -218,7 +218,11 @@ fn collect_yaml_files(dir: &Path, files: &mut Vec<PathBuf>) -> Result<(), LoadEr
 
         if file_type.is_dir() {
             collect_yaml_files(&path, files)?;
-        } else if file_type.is_file() && has_yaml_extension(&path) {
+        } else if has_yaml_extension(&path)
+            // A symlink to a file is loaded, and a broken one fails on read.
+            // Symlinked directories are not followed, which avoids cycles.
+            && (file_type.is_file() || (file_type.is_symlink() && !path.is_dir()))
+        {
             files.push(path);
         }
     }
