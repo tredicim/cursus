@@ -57,7 +57,7 @@ pub enum Command {
         #[arg(long)]
         tex_only: bool,
         /// Write the PDF here instead of the output/ folder. A directory keeps
-        /// the target name; a `.pdf` path sets the exact file.
+        /// the target name; a `.pdf` or `.tex` path sets the exact file.
         #[arg(long)]
         output: Option<PathBuf>,
     },
@@ -426,14 +426,15 @@ fn build(json: bool, target: &str, tex_only: bool, output: Option<&Path>) -> Res
 }
 
 fn output_path(output: Option<&Path>, target: &str) -> PathBuf {
+    let has_extension = |path: &Path, wanted: &str| {
+        path.extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case(wanted))
+    };
+
     match output {
-        Some(path)
-            if path
-                .extension()
-                .is_some_and(|extension| extension.eq_ignore_ascii_case("pdf")) =>
-        {
-            path.to_path_buf()
-        }
+        Some(path) if has_extension(path, "pdf") => path.to_path_buf(),
+        // The `.tex` file is derived from the PDF path, so naming one is enough.
+        Some(path) if has_extension(path, "tex") => path.with_extension("pdf"),
         Some(directory) => directory.join(format!("{target}.pdf")),
         None => Path::new("output").join(format!("{target}.pdf")),
     }
