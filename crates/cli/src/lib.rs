@@ -257,6 +257,12 @@ fn list(json: bool, tag: Option<&str>) -> Result<(), CliError> {
 
     if json {
         print_success("list", &json!({ "entries": entries }));
+    } else if entries.is_empty() {
+        // On stderr so a script reading stdout still gets an empty list.
+        match tag {
+            Some(tag) => eprintln!("no entries with tag `{tag}`"),
+            None => eprintln!("no entries"),
+        }
     } else {
         print_entries(&entries);
     }

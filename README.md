@@ -71,6 +71,7 @@ cargo run -p cursus-cli -- build acme-swe
 `init` creates a starter entry and target. It never overwrites existing files,
 so running it again only reports the paths it skipped. `list` prints one entry
 per line sorted by ID; `--tag` keeps only entries with that exact tag.
+When nothing matches, stdout stays empty and stderr says so.
 
 `build` writes `output/<target>.tex` and `output/<target>.pdf`; use
 `--output <directory>` or `--output <file>.pdf` to choose another location.
