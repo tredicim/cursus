@@ -411,6 +411,10 @@ fn list_filters_by_tag_and_accepts_no_matches() {
             .trim()
             .is_empty()
     );
+    assert_eq!(
+        String::from_utf8(none.stderr).expect("utf-8 stderr").trim(),
+        "no entries with tag `nope`"
+    );
 }
 
 #[test]
