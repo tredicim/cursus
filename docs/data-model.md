@@ -76,7 +76,7 @@ variants:
 | `start` | no | `YYYY-MM`, month `01`–`12`. |
 | `end` | no | `YYYY-MM`, not before `start`. Omit for ongoing entries. |
 | `tags` | no | Non-empty, unique strings with no leading or trailing whitespace. |
-| `links` | no | `label` plus an absolute `http://` or `https://` URL. |
+| `links` | no | `label` plus an absolute `http://` or `https://` URL with a host. |
 | `variants` | yes | At least one named framing. |
 
 A variant contains an optional `summary` and an optional list of `bullets`; at

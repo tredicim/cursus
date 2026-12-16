@@ -305,7 +305,11 @@ fn is_http_url(value: &str) -> bool {
         .strip_prefix("https://")
         .or_else(|| value.strip_prefix("http://"));
 
-    rest.is_some_and(|rest| !rest.is_empty() && !value.chars().any(char::is_whitespace))
+    rest.is_some_and(|rest| {
+        // The host ends where the path, query or fragment starts.
+        let host = rest.split(['/', '?', '#']).next().unwrap_or("");
+        !host.is_empty() && !host.starts_with(':') && !value.chars().any(char::is_whitespace)
+    })
 }
 
 fn validate_id(value: &str, file: &Path, field: &str, issues: &mut Vec<Issue>) {
@@ -315,5 +319,31 @@ fn validate_id(value: &str, file: &Path, field: &str, issues: &mut Vec<Issue>) {
             Some(field.to_owned()),
             "id must contain only lowercase letters, digits and hyphens, and start with a letter or digit",
         ));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn link_urls_need_a_host() {
+        for url in [
+            "https://example.com",
+            "https://example.com/a?b=1",
+            "http://localhost:8080",
+        ] {
+            assert!(is_http_url(url), "{url} should be accepted");
+        }
+
+        for url in [
+            "https://",
+            "https:///nohost",
+            "https://?q=1",
+            "https://#top",
+            "http://:80",
+        ] {
+            assert!(!is_http_url(url), "{url} should be rejected");
+        }
     }
 }
