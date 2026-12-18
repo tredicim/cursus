@@ -14,6 +14,8 @@ use cursus_core::{EntryFile, EntryKind, Issue, LoadError, Project, YearMonth, js
 use serde::Serialize;
 use serde_json::{Value, json};
 
+/// Exit code for a command line that clap cannot parse.
+pub const EXIT_USAGE: u8 = 2;
 /// Exit code for invalid input data or a target that cannot be built.
 pub const EXIT_INVALID_DATA: u8 = 1;
 /// Exit code for file-system failures.

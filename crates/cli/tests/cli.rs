@@ -553,6 +553,33 @@ fn unknown_commands_are_a_usage_error() {
 }
 
 #[test]
+fn json_usage_errors_are_an_envelope_on_stdout() {
+    let output = cursus()
+        .args(["--json", "build"])
+        .output()
+        .expect("run cursus");
+
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stderr.is_empty(), "stderr should stay empty");
+
+    let value: Value = serde_json::from_slice(&output.stdout).expect("valid json");
+    assert_eq!(value["ok"], json!(false));
+    assert_eq!(value["command"], json!("build"));
+    assert_eq!(value["error"]["code"], json!("usage_error"));
+    assert!(value["error"]["message"].is_string());
+
+    let unknown = cursus()
+        .args(["--json", "nope"])
+        .output()
+        .expect("run cursus");
+
+    assert_eq!(unknown.status.code(), Some(2));
+    let value: Value = serde_json::from_slice(&unknown.stdout).expect("valid json");
+    assert_eq!(value["command"], json!("cursus"));
+    assert_eq!(value["error"]["code"], json!("usage_error"));
+}
+
+#[test]
 fn build_requires_a_target() {
     let output = cursus().arg("build").output().expect("run cursus");
 

@@ -92,6 +92,9 @@ object:
 Exit codes: `0` success, `1` invalid data or unknown target, `2` usage error,
 `3` I/O error, `4` build failed.
 
+With `--json`, a usage error is also an envelope on stdout, with code
+`usage_error`; without it clap prints its usual message on stderr.
+
 ## Data and templates
 
 - [Data model](docs/data-model.md): YAML layout, fields, validation rules and
