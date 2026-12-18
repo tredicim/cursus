@@ -80,7 +80,14 @@ fn render_entry(out: &mut String, resolved: &ResolvedEntry) {
     if !variant.bullets.is_empty() {
         let _ = writeln!(out, "\\begin{{itemize}}");
         for bullet in &variant.bullets {
-            let _ = writeln!(out, "  \\item {}", escape(bullet));
+            // `\item [` starts an optional label, so keep a leading bracket
+            // from being read as one.
+            let guard = if bullet.trim_start().starts_with('[') {
+                "{}"
+            } else {
+                ""
+            };
+            let _ = writeln!(out, "  \\item {guard}{}", escape(bullet));
         }
         let _ = writeln!(out, "\\end{{itemize}}");
     }
@@ -172,4 +179,45 @@ pub fn escape(input: &str) -> String {
     }
 
     escaped
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use cursus_core::Variant;
+
+    use super::*;
+
+    fn resolved(bullets: &[&str]) -> ResolvedEntry {
+        let variant = Variant {
+            summary: None,
+            bullets: bullets.iter().map(|bullet| (*bullet).to_owned()).collect(),
+        };
+        ResolvedEntry {
+            entry: Entry {
+                id: "role".to_owned(),
+                kind: EntryKind::Experience,
+                title: "Role".to_owned(),
+                organization: None,
+                location: None,
+                start: None,
+                end: None,
+                tags: Vec::new(),
+                links: Vec::new(),
+                variants: BTreeMap::from([("default".to_owned(), variant.clone())]),
+            },
+            variant_name: "default".to_owned(),
+            variant,
+        }
+    }
+
+    #[test]
+    fn a_bullet_starting_with_a_bracket_is_not_an_item_label() {
+        let mut out = String::new();
+        render_entry(&mut out, &resolved(&["[Open source] shipped it", "plain"]));
+
+        assert!(out.contains("\\item {}[Open source] shipped it\n"));
+        assert!(out.contains("\\item plain\n"));
+    }
 }
