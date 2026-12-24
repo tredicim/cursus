@@ -75,6 +75,11 @@ characters, plus newlines:
 User data never becomes LaTeX syntax. `examples/valid/data/projects/cursus.yaml`
 contains all ten characters and the golden test keeps them covered.
 
+Link URLs are the exception, because `\href` reads them almost verbatim.
+`%` and `#` get a backslash, `\`, `{`, `}`, `^` and whitespace are
+percent-encoded, and everything else is passed through. Link labels are escaped
+as normal text.
+
 ## Adding a template
 
 1. Add a variant to `Template` in `crates/core/src/model.rs` and its `id()`.

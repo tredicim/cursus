@@ -89,7 +89,13 @@ fn render_entry(out: &mut String, resolved: &ResolvedEntry) {
         let links: Vec<String> = entry
             .links
             .iter()
-            .map(|link| format!("\\href{{{}}}{{{}}}", escape(&link.url), escape(&link.label)))
+            .map(|link| {
+                format!(
+                    "\\href{{{}}}{{{}}}",
+                    escape_url(&link.url),
+                    escape(&link.label)
+                )
+            })
             .collect();
         let _ = writeln!(out, "\\noindent {}\\par", links.join(" \\textbullet{} "));
     }
@@ -167,6 +173,30 @@ pub fn escape(input: &str) -> String {
             '~' => escaped.push_str("\\textasciitilde{}"),
             '^' => escaped.push_str("\\textasciicircum{}"),
             '\n' | '\r' => escaped.push(' '),
+            other => escaped.push(other),
+        }
+    }
+
+    escaped
+}
+
+/// Escape a URL for the first argument of `\href`.
+///
+/// hyperref reads that argument almost verbatim, so the text escapes would end
+/// up inside the link. Only `%` and `#` need a backslash. Characters that could
+/// form LaTeX syntax are percent-encoded instead.
+fn escape_url(url: &str) -> String {
+    let mut escaped = String::with_capacity(url.len());
+
+    for character in url.chars() {
+        match character {
+            '%' => escaped.push_str("\\%"),
+            '#' => escaped.push_str("\\#"),
+            '\\' => escaped.push_str("\\%5C"),
+            '{' => escaped.push_str("\\%7B"),
+            '}' => escaped.push_str("\\%7D"),
+            '^' => escaped.push_str("\\%5E"),
+            ' ' | '\t' | '\n' | '\r' => escaped.push_str("\\%20"),
             other => escaped.push(other),
         }
     }

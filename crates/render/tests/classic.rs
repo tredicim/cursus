@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use cursus_core::{EntryKind, Project, ResolvedTarget, YearMonth};
+use cursus_core::{EntryKind, Link, Project, ResolvedTarget, YearMonth};
 use cursus_render::{compile_pdf, escape, latex_available, render};
 
 fn examples() -> PathBuf {
@@ -66,6 +66,26 @@ fn rendered_document_contains_escaped_user_data() {
     assert!(rendered.contains("\\cvsection{Projects}"));
 }
 
+fn with_special_url() -> ResolvedTarget {
+    let mut target = resolved();
+    target.entries[0].entry.links = vec![Link {
+        label: "a_b".to_owned(),
+        url: r"https://example.com/~me/a_b/{id}^$?x=1&y=%20#top".to_owned(),
+    }];
+
+    target
+}
+
+#[test]
+fn link_urls_are_escaped_for_href_and_labels_as_text() {
+    let rendered = render(&with_special_url()).unwrap();
+
+    assert!(
+        rendered
+            .contains(r"\href{https://example.com/~me/a_b/\%7Bid\%7D\%5E$?x=1&y=\%20\#top}{a\_b}")
+    );
+}
+
 /// Render a single entry with the given dates and return its heading line.
 fn heading(kind: EntryKind, start: Option<&str>, end: Option<&str>) -> String {
     let month = |value| YearMonth::parse(value).expect("valid month");
@@ -122,6 +142,20 @@ fn an_entry_without_a_start_date_shows_no_date() {
         heading(EntryKind::Experience, None, None),
         r"\noindent{\bfseries Sample}\par"
     );
+}
+
+#[test]
+fn compiles_a_link_with_special_characters_when_latex_is_available() {
+    if !latex_available() {
+        eprintln!("skipping PDF compilation: no LaTeX compiler on PATH");
+        return;
+    }
+
+    let directory = tempfile::tempdir().expect("create temp directory");
+    let tex = directory.path().join("links.tex");
+    fs::write(&tex, render(&with_special_url()).unwrap()).expect("write tex");
+
+    compile_pdf(&tex, directory.path()).expect("compile PDF");
 }
 
 #[test]
