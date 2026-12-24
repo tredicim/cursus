@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use cursus_core::{Link, Project, ResolvedTarget};
+use cursus_core::{EntryKind, Link, Project, ResolvedTarget, YearMonth};
 use cursus_render::{compile_pdf, escape, latex_available, render};
 
 fn examples() -> PathBuf {
@@ -83,6 +83,64 @@ fn link_urls_are_escaped_for_href_and_labels_as_text() {
     assert!(
         rendered
             .contains(r"\href{https://example.com/~me/a_b/\%7Bid\%7D\%5E$?x=1&y=\%20\#top}{a\_b}")
+    );
+}
+
+/// Render a single entry with the given dates and return its heading line.
+fn heading(kind: EntryKind, start: Option<&str>, end: Option<&str>) -> String {
+    let month = |value| YearMonth::parse(value).expect("valid month");
+    let mut target = resolved();
+    target.entries.truncate(1);
+
+    let entry = &mut target.entries[0].entry;
+    entry.kind = kind;
+    entry.title = "Sample".to_owned();
+    entry.start = start.map(month);
+    entry.end = end.map(month);
+
+    render(&target)
+        .unwrap()
+        .lines()
+        .find(|line| line.contains("{\\bfseries Sample}"))
+        .expect("entry heading")
+        .to_owned()
+}
+
+#[test]
+fn ongoing_kinds_without_an_end_date_read_as_present() {
+    for kind in [
+        EntryKind::Experience,
+        EntryKind::Education,
+        EntryKind::Project,
+    ] {
+        assert_eq!(
+            heading(kind, Some("2025-06"), None),
+            r"\noindent{\bfseries Sample}\hfill June 2025 -- Present\par"
+        );
+    }
+}
+
+#[test]
+fn an_award_without_an_end_date_shows_a_single_month() {
+    assert_eq!(
+        heading(EntryKind::Award, Some("2025-06"), None),
+        r"\noindent{\bfseries Sample}\hfill June 2025\par"
+    );
+}
+
+#[test]
+fn a_start_and_end_date_render_as_a_range() {
+    assert_eq!(
+        heading(EntryKind::Experience, Some("2025-06"), Some("2025-09")),
+        r"\noindent{\bfseries Sample}\hfill June 2025 -- September 2025\par"
+    );
+}
+
+#[test]
+fn an_entry_without_a_start_date_shows_no_date() {
+    assert_eq!(
+        heading(EntryKind::Experience, None, None),
+        r"\noindent{\bfseries Sample}\par"
     );
 }
 
